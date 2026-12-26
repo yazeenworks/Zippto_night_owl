@@ -87,6 +87,7 @@ async function startServer() {
     "cfo-memo": "CFO_MEMO.md",
     answers: "ANSWERS.md",
     "data-quality": "DATA_QUALITY_AUDIT.md",
+    "full-report": "FULL_REPORT.md",
   };
 
   app.get("/api/report/:slug", (req, res) => {

@@ -37,6 +37,20 @@ export default function CfoMemoView({ data }: Props) {
     }
   };
 
+  const handleDownloadFullReport = async () => {
+    try {
+      setStatus("Generating full report (CFO Memo + Q1–Q12 SQL + Data Quality Audit)…");
+      const res = await fetch("/api/report/full-report");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const md = await res.text();
+      const html = buildPrintableMemoHtml("Zippto Night Owl — Complete Report", md);
+      triggerBlobDownload(new Blob([html], { type: "text/html;charset=utf-8" }), "ZIPPTO_FULL_REPORT.html");
+      setStatus("Saved ZIPPTO_FULL_REPORT.html — open it in your browser, click Print / Save as PDF, and upload the single PDF to Google Drive.");
+    } catch {
+      setStatus("Could not generate ZIPPTO_FULL_REPORT.html right now.");
+    }
+  };
+
   const handleCopy = async () => {
     try {
       const res = await fetch("/api/report/cfo-memo");
@@ -54,9 +68,9 @@ export default function CfoMemoView({ data }: Props) {
   const handlePrint = () => {
     try {
       window.print();
-      setStatus("If the print dialog was blocked inside the preview frame, use Download HTML or Copy Memo.");
+      setStatus("If the print dialog was blocked inside the preview frame, use Full Report HTML or Printable HTML.");
     } catch {
-      setStatus("Print dialog blocked in preview — use Download HTML to save as PDF.");
+      setStatus("Print dialog blocked in preview — use Full Report HTML to save as PDF.");
     }
   };
 
@@ -87,7 +101,7 @@ export default function CfoMemoView({ data }: Props) {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <Download className="w-3.5 h-3.5" />
-              Download .md
+              Memo .md
             </button>
             <button
               type="button"
@@ -95,7 +109,15 @@ export default function CfoMemoView({ data }: Props) {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <FileCode2 className="w-3.5 h-3.5" />
-              Printable HTML
+              Memo HTML
+            </button>
+            <button
+              type="button"
+              onClick={handleDownloadFullReport}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Full Report HTML
             </button>
             <button
               type="button"

@@ -47,6 +47,7 @@ export function buildPrintableMemoHtml(title: string, markdown: string): string 
   let inList = false;
   let inTable = false;
   let tableHeaderDone = false;
+  let inCode = false;
 
   const closeList = () => {
     if (inList) {
@@ -64,6 +65,28 @@ export function buildPrintableMemoHtml(title: string, markdown: string): string 
 
   for (const rawLine of lines) {
     const line = rawLine.trim();
+    if (line.startsWith("```")) {
+      closeList();
+      closeTable();
+      if (!inCode) {
+        out.push("<pre><code>");
+        inCode = true;
+      } else {
+        out.push("</code></pre>");
+        inCode = false;
+      }
+      continue;
+    }
+    if (inCode) {
+      out.push(`${escapeHtml(rawLine)}\n`);
+      continue;
+    }
+    if (line.includes("page-break-before")) {
+      closeList();
+      closeTable();
+      out.push('<div class="page-break"></div>');
+      continue;
+    }
     if (!line) {
       closeList();
       closeTable();
@@ -125,6 +148,7 @@ export function buildPrintableMemoHtml(title: string, markdown: string): string 
   }
   closeList();
   closeTable();
+  if (inCode) out.push("</code></pre>");
 
   return `<!doctype html>
 <html lang="en">
@@ -140,13 +164,16 @@ export function buildPrintableMemoHtml(title: string, markdown: string): string 
     ul { margin: 6px 0 6px 18px; padding: 0; }
     li { margin: 3px 0; }
     hr { border: 0; border-top: 1px solid #cbd5e1; margin: 16px 0; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
-    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12px; }
-    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+    pre { background: #0f172a; color: #f8fafc; padding: 10px 12px; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; margin: 8px 0; }
+    pre code { background: transparent; color: inherit; padding: 0; font-size: 11px; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 11.5px; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
     th { background: #f8fafc; font-weight: 600; }
+    .page-break { page-break-before: always; break-before: page; }
     .toolbar { margin-bottom: 16px; display: flex; justify-content: flex-end; }
     .toolbar button { background: #0f172a; color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; font-size: 12px; cursor: pointer; }
-    @media print { .toolbar { display: none; } body { margin: 0; max-width: none; } }
+    @media print { .toolbar { display: none; } body { margin: 0; max-width: none; } pre { break-inside: avoid; } table { break-inside: auto; } tr { break-inside: avoid; } }
   </style>
 </head>
 <body>
