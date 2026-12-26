@@ -998,10 +998,22 @@ def render_bonus(data: dict[str, Any]) -> None:
                     from google import genai
 
                     client = genai.Client(api_key=api_key)
+                    # Pre-launch (W1-W8) vs Post-launch (W9-W16) summary by city and period
+                    city_pre_vs_post: dict[str, dict[str, int]] = {}
+                    for ct in ["Bengaluru", "Mumbai", "Gurugram", "Hyderabad"]:
+                        city_pre_vs_post[ct] = {
+                            "pre_launch_day_orders": sum(r["n"] for r in data["cube"] if r["c"] == ct and r["w"] < 9 and r["b"] != "Night (00-04)"),
+                            "pre_launch_night_orders": sum(r["n"] for r in data["cube"] if r["c"] == ct and r["w"] < 9 and r["b"] == "Night (00-04)"),
+                            "post_launch_day_orders": sum(r["n"] for r in data["cube"] if r["c"] == ct and r["w"] >= 9 and r["b"] != "Night (00-04)"),
+                            "post_launch_night_orders": sum(r["n"] for r in data["cube"] if r["c"] == ct and r["w"] >= 9 and r["b"] == "Night (00-04)"),
+                        }
+
                     compact_ctx = {
                         "meta": data["meta"],
                         "headline": data["headline"],
                         "questions": [{k: q[k] for k in ("id", "question", "answer", "note")} for q in data["questions"]],
+                        "city_pre_vs_post": city_pre_vs_post,
+                        "city_repeat": data["city_repeat"],
                         "unit_economics": data["unit_economics"],
                         "experiment": data["experiment"],
                         "bonus": data["bonus"],
@@ -1018,7 +1030,7 @@ def render_bonus(data: dict[str, Any]) -> None:
                         f"{json.dumps(compact_ctx)}"
                     )
                     resp = client.models.generate_content(
-                        model=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
+                        model=os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite"),
                         contents=f"{sys_prompt}\n\nQuestion: {prompt}",
                     )
                     reply = (resp.text or "No response generated.").strip()
