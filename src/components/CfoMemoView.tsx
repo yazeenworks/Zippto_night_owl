@@ -1,5 +1,7 @@
-import { Download, Printer } from "lucide-react";
+import { useState } from "react";
+import { Check, Copy, Download, FileCode2, Printer } from "lucide-react";
 import type { AnalyticsPayload } from "../types/analytics";
+import { buildPrintableMemoHtml, downloadFromUrl, triggerBlobDownload } from "../utils/download";
 
 interface Props {
   data: AnalyticsPayload;
@@ -8,35 +10,106 @@ interface Props {
 export default function CfoMemoView({ data }: Props) {
   const { headline, meta, experiment, data_quality } = data;
   const ct = experiment.metrics;
+  const [status, setStatus] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const handleDownloadMd = async () => {
+    try {
+      setStatus("Downloading CFO_MEMO.md…");
+      await downloadFromUrl("/api/report/cfo-memo", "CFO_MEMO.md");
+      setStatus("Saved CFO_MEMO.md (if blocked in preview, use Copy Memo or open the app in a new tab).");
+    } catch {
+      setStatus("Could not download CFO_MEMO.md right now.");
+    }
+  };
+
+  const handleDownloadHtml = async () => {
+    try {
+      setStatus("Generating printable HTML…");
+      const res = await fetch("/api/report/cfo-memo");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const md = await res.text();
+      const html = buildPrintableMemoHtml("Zippto Night Owl — CFO Memo", md);
+      triggerBlobDownload(new Blob([html], { type: "text/html;charset=utf-8" }), "CFO_MEMO.html");
+      setStatus("Saved CFO_MEMO.html — open it in your browser and click Print / Save as PDF.");
+    } catch {
+      setStatus("Could not generate CFO_MEMO.html right now.");
+    }
+  };
+
+  const handleCopy = async () => {
+    try {
+      const res = await fetch("/api/report/cfo-memo");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const md = await res.text();
+      await navigator.clipboard.writeText(md);
+      setCopied(true);
+      setStatus("Full CFO memo copied to clipboard.");
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setStatus("Clipboard copy failed — select text on the memo below and press Ctrl/Cmd+C.");
+    }
+  };
+
+  const handlePrint = () => {
+    try {
+      window.print();
+      setStatus("If the print dialog was blocked inside the preview frame, use Download HTML or Copy Memo.");
+    } catch {
+      setStatus("Print dialog blocked in preview — use Download HTML to save as PDF.");
+    }
+  };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-5 border-b border-slate-200 no-print">
-        <div>
-          <p className="text-xs font-medium text-slate-500 mb-1.5">
-            Mandatory Deliverables M6 & M7 · Executive Decision Brief & AI Judgment Disclosure
-          </p>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            One-Page CFO Memo & AI Judgment
-          </h1>
+      <div className="flex flex-col gap-3 pb-5 border-b border-slate-200 no-print">
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
+          <div>
+            <p className="text-xs font-medium text-slate-500 mb-1.5">
+              Mandatory Deliverables M6 & M7 · Executive Decision Brief & AI Judgment Disclosure
+            </p>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              One-Page CFO Memo & AI Judgment
+            </h1>
+          </div>
+          <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto shrink-0">
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? "Copied" : "Copy Memo"}
+            </button>
+            <button
+              type="button"
+              onClick={handleDownloadMd}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download .md
+            </button>
+            <button
+              type="button"
+              onClick={handleDownloadHtml}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <FileCode2 className="w-3.5 h-3.5" />
+              Printable HTML
+            </button>
+            <button
+              type="button"
+              onClick={handlePrint}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              Print / Save PDF
+            </button>
+          </div>
         </div>
-        <div className="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
-          <a
-            href="/api/report/cfo-memo"
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
-          >
-            <Download className="w-3.5 h-3.5" />
-            Download .md
-          </a>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            Print / Save PDF
-          </button>
-        </div>
+        {status && (
+          <p className="text-xs text-slate-600">{status}</p>
+        )}
       </div>
 
       {/* 1-Page Executive CFO Memo Sheet */}

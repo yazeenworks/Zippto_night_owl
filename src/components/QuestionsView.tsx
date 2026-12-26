@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Check, ChevronDown, ChevronUp, Copy, Download, Search } from "lucide-react";
 import type { AnalyticsPayload } from "../types/analytics";
+import { downloadFromUrl } from "../utils/download";
 
 interface Props {
   data: AnalyticsPayload;
@@ -36,20 +37,22 @@ export default function QuestionsView({ data }: Props) {
           </h1>
         </div>
         <div className="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
-          <a
-            href="/api/report/answers"
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
+          <button
+            type="button"
+            onClick={() => downloadFromUrl("/api/report/answers", "ANSWERS.md").catch(() => {})}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Download className="w-3.5 h-3.5" />
             Download Report (.md)
-          </a>
-          <a
-            href="/api/sql"
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+          </button>
+          <button
+            type="button"
+            onClick={() => downloadFromUrl("/api/sql", "zippto_queries.sql").catch(() => {})}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             <Download className="w-3.5 h-3.5" />
             Download .sql File
-          </a>
+          </button>
         </div>
       </section>
 

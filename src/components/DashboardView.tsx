@@ -14,6 +14,7 @@ import {
 } from "recharts";
 import { ArrowUpDown, RotateCcw, X } from "lucide-react";
 import type { AnalyticsPayload, StoreRow } from "../types/analytics";
+import { downloadFromUrl } from "../utils/download";
 import { fmtCompactINR, fmtINR, fmtNum, fmtPct, fmtSignedINR } from "../utils/format";
 
 interface Props {
@@ -238,12 +239,13 @@ export default function DashboardView({ data }: Props) {
           </p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
-          <a
-            href="/api/sql"
-            className="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
+          <button
+            type="button"
+            onClick={() => downloadFromUrl("/api/sql", "zippto_queries.sql").catch(() => {})}
+            className="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             Download SQL Queries
-          </a>
+          </button>
         </div>
       </section>
 

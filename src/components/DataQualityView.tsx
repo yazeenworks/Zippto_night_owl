@@ -10,6 +10,7 @@ import {
 } from "recharts";
 import { Download } from "lucide-react";
 import type { AnalyticsPayload } from "../types/analytics";
+import { downloadFromUrl } from "../utils/download";
 import { fmtNum, fmtPct } from "../utils/format";
 
 interface Props {
@@ -40,13 +41,14 @@ export default function DataQualityView({ data }: Props) {
             Skipping timestamp timezone conversion alone hides <span className="font-mono font-medium text-red-600">8,769 true night orders (29.9%)</span>. Naive exact-row deduplication misses <span className="font-mono font-medium text-red-600">2,569 cross-system duplicates</span> whose city spelling or timezone differs.
           </p>
         </div>
-        <a
-          href="/api/report/data-quality"
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
+        <button
+          type="button"
+          onClick={() => downloadFromUrl("/api/report/data-quality", "DATA_QUALITY_AUDIT.md").catch(() => {})}
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer whitespace-nowrap shrink-0 self-start sm:self-auto"
         >
           <Download className="w-3.5 h-3.5" />
           Download Audit (.md)
-        </a>
+        </button>
       </section>
 
       {/* Cleaning Funnel */}
