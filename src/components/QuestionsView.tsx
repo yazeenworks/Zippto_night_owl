@@ -35,13 +35,22 @@ export default function QuestionsView({ data }: Props) {
             The 12 Business Questions & Verified SQL Queries
           </h1>
         </div>
-        <a
-          href="/api/sql"
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
-        >
-          <Download className="w-3.5 h-3.5" />
-          Download .sql File
-        </a>
+        <div className="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
+          <a
+            href="/api/report/answers"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Download Report (.md)
+          </a>
+          <a
+            href="/api/sql"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Download .sql File
+          </a>
+        </div>
       </section>
 
       <div className="flex items-center gap-3">

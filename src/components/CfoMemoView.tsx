@@ -1,4 +1,4 @@
-import { Printer } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 import type { AnalyticsPayload } from "../types/analytics";
 
 interface Props {
@@ -20,14 +20,23 @@ export default function CfoMemoView({ data }: Props) {
             One-Page CFO Memo & AI Judgment
           </h1>
         </div>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0 self-start sm:self-auto"
-        >
-          <Printer className="w-3.5 h-3.5" />
-          Print / Save PDF
-        </button>
+        <div className="flex items-center gap-2.5 self-start sm:self-auto shrink-0">
+          <a
+            href="/api/report/cfo-memo"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Download .md
+          </a>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-slate-900 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            Print / Save PDF
+          </button>
+        </div>
       </div>
 
       {/* 1-Page Executive CFO Memo Sheet */}

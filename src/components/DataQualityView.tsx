@@ -8,6 +8,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { Download } from "lucide-react";
 import type { AnalyticsPayload } from "../types/analytics";
 import { fmtNum, fmtPct } from "../utils/format";
 
@@ -27,16 +28,25 @@ export default function DataQualityView({ data }: Props) {
 
   return (
     <div className="space-y-6">
-      <section className="pb-5 border-b border-slate-200">
-        <p className="text-xs font-medium text-slate-500 mb-1.5">
-          Data Quality Audit · Source: zippto_night_owl_v1.1 (orders.csv, stores.csv, customers.csv, experiment_assignment.csv)
-        </p>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          6 real-world data issues cleaned: 340,249 raw rows → 316,981 delivered orders
-        </h1>
-        <p className="mt-1.5 text-sm text-slate-600 max-w-3xl">
-          Skipping timestamp timezone conversion alone hides <span className="font-mono font-medium text-red-600">8,769 true night orders (29.9%)</span>. Naive exact-row deduplication misses <span className="font-mono font-medium text-red-600">2,569 cross-system duplicates</span> whose city spelling or timezone differs.
-        </p>
+      <section className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-5 border-b border-slate-200">
+        <div>
+          <p className="text-xs font-medium text-slate-500 mb-1.5">
+            Data Quality Audit · Source: zippto_night_owl_v1.1 (orders.csv, stores.csv, customers.csv, experiment_assignment.csv)
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            6 real-world data issues cleaned: 340,249 raw rows → 316,981 delivered orders
+          </h1>
+          <p className="mt-1.5 text-sm text-slate-600 max-w-3xl">
+            Skipping timestamp timezone conversion alone hides <span className="font-mono font-medium text-red-600">8,769 true night orders (29.9%)</span>. Naive exact-row deduplication misses <span className="font-mono font-medium text-red-600">2,569 cross-system duplicates</span> whose city spelling or timezone differs.
+          </p>
+        </div>
+        <a
+          href="/api/report/data-quality"
+          className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
+        >
+          <Download className="w-3.5 h-3.5" />
+          Download Audit (.md)
+        </a>
       </section>
 
       {/* Cleaning Funnel */}

@@ -7,9 +7,11 @@ Zero external dependencies (Python 3.11 stdlib only).
 """
 
 import csv
+import io
 import json
 import math
 import os
+import zipfile
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 
@@ -170,8 +172,18 @@ def main():
         for r in csv.DictReader(f):
             exp[r["customer_id"]] = r["experiment_group"]
 
-    with open("data_raw/orders.csv", encoding="utf-8") as f:
-        raw_orders = list(csv.DictReader(f))
+    orders_csv_path = "data_raw/orders.csv"
+    orders_zip_path = "data_raw/zippto.zip"
+    if os.path.exists(orders_csv_path):
+        with open(orders_csv_path, encoding="utf-8") as f:
+            raw_orders = list(csv.DictReader(f))
+    elif os.path.exists(orders_zip_path):
+        with zipfile.ZipFile(orders_zip_path) as zf:
+            with zf.open("orders.csv") as zraw:
+                text_stream = io.TextIOWrapper(zraw, encoding="utf-8")
+                raw_orders = list(csv.DictReader(text_stream))
+    else:
+        raise FileNotFoundError("Could not find data_raw/orders.csv or data_raw/zippto.zip")
 
     # --- DATA QUALITY AUDIT ---
     raw_count = len(raw_orders)

@@ -131,7 +131,7 @@ export default function ExperimentView({ data }: Props) {
           <div className="text-xs text-slate-500">City Split Balance</div>
           <div className="mt-1.5 text-lg font-bold font-mono tabular-nums text-emerald-700">PASS (p = {r.city_p_value.toFixed(3)})</div>
           <div className="mt-1 text-xs text-slate-500 tabular-nums">
-            50.1%–50.6% FD across all 4 cities
+            49.5%–50.5% FD across all 4 cities
           </div>
         </div>
         <div className="bg-white border border-slate-200 rounded-lg p-4">

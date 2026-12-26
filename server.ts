@@ -83,6 +83,28 @@ async function startServer() {
     res.send(cachedSql);
   });
 
+  const REPORT_FILES: Record<string, string> = {
+    "cfo-memo": "CFO_MEMO.md",
+    answers: "ANSWERS.md",
+    "data-quality": "DATA_QUALITY_AUDIT.md",
+  };
+
+  app.get("/api/report/:slug", (req, res) => {
+    const filename = REPORT_FILES[req.params.slug];
+    if (!filename) {
+      res.status(404).json({ error: "Report not found." });
+      return;
+    }
+    const filePath = path.join(__dirname, "reports", filename);
+    if (!fs.existsSync(filePath)) {
+      res.status(404).json({ error: "Report file missing." });
+      return;
+    }
+    res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+    res.sendFile(filePath);
+  });
+
   // Live "Ask the Data" chat via @google/genai Interactions API
   app.post("/api/chat", async (req, res) => {
     const { message, history } = req.body as {
