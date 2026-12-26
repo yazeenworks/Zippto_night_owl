@@ -107,6 +107,8 @@ Definitions: **Night** = `00:00–03:59:59 IST` · **Since launch** = `≥ 2026-
 │   ├── types/analytics.ts        # Shared TypeScript schema
 │   └── utils/format.ts           # INR / percent / p-value formatters
 ├── server.ts                     # Express API + Vite dev server + Gemini Ask-the-Data
+├── streamlit_app.py              # Standalone Streamlit Cloud dashboard (all 7 views)
+├── requirements.txt              # Python deps for Streamlit Cloud deployment
 ├── .env.example                  # Required env vars template (no secrets committed)
 └── package.json
 ```
@@ -138,15 +140,44 @@ npm run build
 npm start
 ```
 
+### 3. Deploy the Live Streamlit Dashboard (Streamlit Community Cloud)
+1. Push this repo (including `streamlit_app.py` and `requirements.txt`) to GitHub.
+2. Go to [share.streamlit.io](https://share.streamlit.io) → **Create app** → select your GitHub repo and branch.
+3. Set **Main file path** to `streamlit_app.py` and click **Deploy**.
+4. *(Optional)* To enable the live AI **Ask the Data** chat tab, open **App settings → Secrets** and add:
+   ```toml
+   GEMINI_API_KEY = "your_gemini_api_key"
+   ```
+   All other tabs, charts, simulator, SQL downloads, and reports work without any API key.
+
+To test Streamlit locally:
+```bash
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+
 ---
 
-## GitHub Upload Checklist
+## Submission Checklist (Ready vs. Your External Steps)
 
-- **Secrets:** Never commit `.env` (already excluded by `.gitignore`). Only `.env.example` should be pushed.
-- **Build artifacts:** `node_modules/`, `dist/`, and `server.js` are ignored by `.gitignore`.
-- **Large raw CSV note:** `public/assets/aistudio/orders_edc4f4fe.csv` is ~36 MB (below GitHub's 100 MB hard limit, and identical to `orders.csv` inside `data_raw/zippto.zip` at 8.7 MB). You can safely upload it as-is, or optionally remove the duplicate uncompressed copy under `public/assets/aistudio/` after pushing if you want a smaller repo clone.
-- **Live Ask-the-Data:** When deploying externally (Cloud Run / Render / Railway), set `GEMINI_API_KEY` as a server environment variable. All other dashboard views work completely offline from `data/analytics.json`.
-- **Optional nice-to-have:** After publishing, paste your live deployed URL at the top of this README and add 1–2 dashboard screenshots in `docs/` if presenting to judges.
+**Already done in this repo:**
+- Cleaned analytics pipeline (`scripts/analyze_zippto.py`, runs directly from `data_raw/zippto.zip`)
+- Verified pre-aggregated dataset (`data/analytics.json`)
+- Q1–Q12 Answer Table & SQL (`reports/ANSWERS.md`, `sql/zippto_queries.sql`)
+- Data Quality Audit report (`reports/DATA_QUALITY_AUDIT.md`)
+- 1-page Executive CFO Memo + AI Judgment Log (`reports/CFO_MEMO.md`)
+- Full interactive dashboards — both React/Express (`src/` + `server.ts`) and **Streamlit** (`streamlit_app.py`)
+- Comprehensive `README.md` with findings, methodology, and setup guide
+- `.gitignore` excludes `node_modules/`, `dist/`, `server.js`, and `.env`
+
+**Final steps for you to complete outside the repo:**
+1. **Sync the new files to GitHub** (`streamlit_app.py`, `requirements.txt`, updated `README.md`).
+2. **Deploy on Streamlit Community Cloud** (steps above) to get your public `https://<your-app>.streamlit.app` link.
+3. **Add your live link** to the top of `README.md` and submit both your GitHub repo URL and live dashboard URL on the exam form.
+4. **Export CFO Memo PDF (if required):** Open the **CFO Memo & AI** tab in the React dashboard and click **Print / Save PDF** (or convert `reports/CFO_MEMO.md`).
+5. **Double-check any exam-specific extras** not listed in `questions.md` (for example, a short walkthrough video/Loom, slides deck, or Google Form fields).
+
+> **Repo size note:** `public/assets/aistudio/orders_edc4f4fe.csv` (~36 MB) is identical to `orders.csv` inside `data_raw/zippto.zip` (8.7 MB). It fits under GitHub's 100 MB limit, so you can keep it as-is or remove the duplicate later if you prefer a lighter clone.
 
 ---
 
